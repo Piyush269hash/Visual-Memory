@@ -1,42 +1,52 @@
 # Visual Memory
 
-A local-first learning notebook for turning screenshots and observations into reusable Markdown notes.
+An open-source, local-first alternative to NotebookLM for working with your own sources. Create notebooks, add documents, ask source-grounded questions, inspect citations and save answers as notes.
 
-## Get started
+## Start locally
 
-Use Node.js 24 or newer and npm.
+Requires Node.js 24 or newer and npm.
 
 ~~~sh
 npm ci
 npm run dev
 ~~~
 
-Open the URL printed by Vite. Create a note, add an image by selecting a PNG, JPEG or WebP file (or pasting an image), and save. Search the library by title, insight, context, source or tag. Schedule a saved note for a later review using the day buttons.
+Open the URL printed by Vite. Create a notebook, add PDF, TXT, Markdown or CSV files, or paste text. Select the sources to include and ask a question. Click a citation to inspect the passage and page number.
 
-## Data and exports
+Without a model, the app returns matching source passages using local text retrieval. Summaries sample passages across selected sources. This mode is useful for finding evidence and does not generate a synthesized answer.
 
-Notes and images are stored in the current browser's IndexedDB on the current origin. They do not sync between devices. Clearing site data or using a different browser or origin can make the library unavailable. Export a JSON backup regularly and use **Import backup** to restore it. Import merges by ID and replaces matching notes after confirmation.
+## Optional local AI
 
-**Export Markdown** downloads a ZIP containing Markdown notes and their image attachments. Extract it into an Obsidian vault or any Markdown folder. Backups include the complete library, including images.
+For generated answers, install Ollama and pull a model of your choice. Set `OLLAMA_MODEL` in the environment before starting the app. For example, in PowerShell
 
-## Build and deploy
+~~~powershell
+ollama pull llama3.2
+$env:OLLAMA_MODEL = "llama3.2"
+npm run dev
+~~~
+
+On macOS or Linux, use `OLLAMA_MODEL=llama3.2 npm run dev`. The local middleware sends the question and retrieved passages to Ollama at `127.0.0.1:11434`. The app displays the configured model toggle. Model output may be inaccurate, so check the cited passages.
+
+## Storage and limitations
+
+Notebooks are stored in the browser's IndexedDB for the current origin. Clearing site data removes them. Data does not sync across browsers or devices. PDF import extracts text and preserves page references. Scanned PDFs require OCR before import. Files are limited to 20 MB each.
+
+Saved answers can be exported as Markdown. The previous screenshot notebook remains available at `/legacy.html` and retains its separate local storage.
+
+## Build and run
 
 ~~~sh
-npm run test
+npm test
 npm run lint
 npm run build
 npm run preview
 ~~~
 
-Deploy the generated `dist/` directory to a static hosting provider at the domain root. The app requires a modern browser with IndexedDB and a secure context (HTTPS or localhost). A new deployment on a different origin starts with an empty library. Use the backup and import tools to move data.
-
-## Scope
-
-This release supports manual image capture and note creation. Automatic desktop capture, speech transcription, AI generation and GitHub sync are planned integrations and are not included. There is no server or account system.
+The preview server supports the optional Ollama middleware when `OLLAMA_MODEL` is set. A static host can serve `dist/` at the domain root for passage search and local storage. Local AI requires the Node middleware and Ollama on the same machine. Vite preview is intended for local preview.
 
 ## Contributing
 
-Open an issue describing the change, or submit a pull request with tests. Run the checks above before submitting.
+Open an issue or pull request with a description and tests. Run the checks above before submitting.
 
 ## License
 
