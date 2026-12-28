@@ -82,10 +82,10 @@ function App() {
       void task(() => persist({ ...book, sources: book.sources.filter(s => s.id !== id) }))
     }
   }
-  function ask(value: string) {
+  function ask(value: string, replaceId?: string) {
     if (!book || !value.trim() || busy) return
     const q = value.trim()
-    const citations = retrieve(book.sources, q)
+      const citations = retrieve(book.sources, q, 8)
     void task(async () => {
       let answer = extractAnswer(citations)
       let mode: Exchange['mode'] = 'extractive'
@@ -96,8 +96,10 @@ function App() {
         if (!response.ok) throw new Error(data.error ?? 'Local AI failed.')
         answer = data.answer; mode = 'local-ai'
       }
-      await persist({ ...book, chat: [...book.chat, { id: crypto.randomUUID(), question: q, answer, citations, mode }] })
-      setQuestion('')
+        const exchange: Exchange = { id: replaceId ?? crypto.randomUUID(), question: q, answer, citations, mode }
+        const chat = replaceId ? book.chat.map(x => x.id === replaceId ? exchange : x) : [...book.chat, exchange]
+        await persist({ ...book, chat })
+        if (!replaceId) setQuestion('')
     })
   }
   function saveAnswer(exchange: Exchange) {
@@ -161,6 +163,7 @@ function App() {
                 <p>{x.answer}</p>
                 <div className="nb-cites">{x.citations.map((c, i) => <button key={c.passageId} onClick={() => showCitation(c)}>[{i + 1}] {c.name} · p.{c.page}</button>)}</div>
                 <button className="nb-subtle" disabled={busy} onClick={() => saveAnswer(x)}>＋ Save to notes</button>
+                {model && useAI && <button className="nb-subtle" disabled={busy} onClick={() => ask(x.question, x.id)}>Regenerate answer</button>}
               </div>
             </article>)}
           </div>
